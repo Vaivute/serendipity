@@ -2,7 +2,7 @@
 
 An art discovery experiment by **salt___line** · Vaiva Kalnikaite
 
-[Explore Serendipity](https://salt-line-experiments.merry-bear-4121.chatgpt.site/) · [Try the Mixing Room](https://salt-line-experiments.merry-bear-4121.chatgpt.site/#mix)
+**[Open Serendipity in your browser](https://vaivute.github.io/serendipity/)** · [Try the Mixing Room](https://vaivute.github.io/serendipity/#mix)
 
 **What would you choose to look at next if you couldn’t see the artist’s name?**
 
@@ -13,7 +13,9 @@ Start with the boats in Hokusai’s *Great Wave*. How much room is there to esca
 
 ## Try it
 
-Open [dist/index.html](dist/index.html) in a browser after downloading the project. For consistent local storage, run the following command from the repository root and open [localhost:8000](http://localhost:8000).
+[Start with Hokusai’s *Great Wave*](https://vaivute.github.io/serendipity/#wave) on your phone or computer. No account or download is needed. If you saved a trail on the [original site](https://salt-line-experiments.merry-bear-4121.chatgpt.site/), open it there. Each site keeps its own bookmarks and notes.
+
+To run a local copy, download the project, run the following command from the repository root and open [localhost:8000](http://localhost:8000).
 
 ```sh
 python3 -m http.server 8000 --directory dist
@@ -28,7 +30,7 @@ Open **Collection** and tap **Filters** to combine filters for period, art form 
 
 ## The Mixing Room
 
-Open `#mix` to play **Weather organ**, or choose **Mix** in the navigation bar to start with the work you are looking at. Try [Virginia Woolf](https://salt-line-experiments.merry-bear-4121.chatgpt.site/#mix/virginia/place/reply/16/68/32) with the iron figure and the two answering voices. Drag the figure towards her gaze. Keep the picture still and switch to Bach. How does the relationship change?
+Open `#mix` to play **Weather organ**, or choose **Mix** in the navigation bar to start with the work you are looking at. Try [Virginia Woolf](https://vaivute.github.io/serendipity/#mix/virginia/place/reply/16/68/32) with the iron figure and the two answering voices. Drag the figure towards her gaze. Keep the picture still and switch to Bach. How does the relationship change?
 
 - Use the arrows for eight starting points or choose the three layers independently. There are 50 backgrounds, five sculptures and three scores. **Remix** changes all three. Starting from a reading brings up a related scene.
 - Movement uses drag or the arrow keys. Hold Shift for a larger step. Adjust **Size** to change scale. A mix records the work IDs, position and scale in its URL. **Save mix** also keeps a copy in the current browser. Opening a mix never changes access to the site.
@@ -77,7 +79,7 @@ The static site includes 62 works and 169 curated links that you can follow in e
 - [Stack Sans Notch](dist/fonts/Stack-Sans-Notch-LICENSE.txt) for the wordmark, [Bricolage Grotesque](dist/fonts/Bricolage-Grotesque-LICENSE.txt) and [Chivo Mono](dist/fonts/Chivo-Mono-LICENSE.txt) are served locally under the SIL Open Font License.
 - [check.mjs](check.mjs) checks catalogue completeness, asset pairs, connectivity and basic script integrity. Run `node check.mjs` with Node 18 or later.
 
-To host a copy, serve the contents of `dist/` at the same relative paths. Keep the full artwork files alongside their thumbnails. The app links directly to single works using fragments such as `#irises`.
+The [publishing workflow](.github/workflows/pages.yml) checks the collection and publishes `dist/` to GitHub Pages when the app changes on `main`. To host a copy, serve the contents of `dist/` at the same relative paths. Keep the full artwork files alongside their thumbnails. The app links directly to single works using fragments such as `#irises`.
 
 An experiment for a later edition would be to let a model propose one extra connection from museum records. A curator could review the evidence and separate a documented link from a new interpretation before showing it to visitors.
 
