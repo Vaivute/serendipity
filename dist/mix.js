@@ -30,6 +30,16 @@ const MixingRoom = (() => {
   };
   const editions = [
     [
+      'An inner shore',
+      'virginia',
+      'place',
+      'reply',
+      16,
+      68,
+      32,
+      'What does a portrait sound like? Put the figure in the path of Woolf’s gaze. Which voice in the duet belongs to whom?',
+    ],
+    [
       'Weather organ',
       'field',
       'pipes',
@@ -58,16 +68,6 @@ const MixingRoom = (() => {
       49,
       80,
       'Try landing a foot on a black line. Does the grid start keeping time with Bach?',
-    ],
-    [
-      'An inner shore',
-      'virginia',
-      'place',
-      'reply',
-      16,
-      68,
-      32,
-      'Put the figure in the path of Woolf’s gaze. Which voice in the duet belongs to whom?',
     ],
     [
       'The sea answers',
@@ -130,7 +130,7 @@ const MixingRoom = (() => {
     );
   }
   function parse(hash) {
-    if (hash === 'mix') return editions[0].slice(1, 7);
+    if (hash === '' || hash === 'mix') return editions[0].slice(1, 7);
     if (!hash.startsWith('mix/')) return null;
     const m = hash
       .slice(4)
@@ -142,7 +142,7 @@ const MixingRoom = (() => {
   function seed(id) {
     const exact = editions.find((e) => e.slice(1, 4).includes(id));
     if (exact) return exact.slice(1, 7);
-    if (readings[id]) return editions[{ sonnet: 1, dalloway: 3, fog: 7, coat: 5 }[id]].slice(1, 7);
+    if (readings[id]) return seed({ sonnet: 'wave', dalloway: 'virginia', fog: 'rain', coat: 'klint' }[id]);
     const connected = threads
       .filter((t) => t.a === id || t.b === id)
       .map((t) => (t.a === id ? t.b : t.a));
@@ -232,9 +232,9 @@ const MixingRoom = (() => {
       previous = [];
     let showMarks = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (push) history.pushState({ path: state.path, guide: state.guide }, '', '#' + keyFor(m));
-    dialog(
-      'The Mixing Room',
-      `
+    panel.close();
+    stopTracks();
+    main.innerHTML = `<section class="mixing" aria-label="The Mixing Room">
    <div class="mix-layout">
     <div class="mix-view">
       <div class="mix-stage" tabindex="0" role="group" aria-label="Collage. Move the sculpture by dragging or using the arrow keys.">
@@ -253,19 +253,18 @@ const MixingRoom = (() => {
      <div class="mix-presets"><span class="eyebrow"></span><div>
       <button aria-label="Previous mix" class="mix-prev">${icon('next')}</button>
       <button aria-label="Next mix" class="mix-next">${icon('next')}</button></div></div>
-     <h3 aria-live="polite"></h3>
+     <h1 tabindex="-1" aria-live="polite"></h1>
      <div class="mix-layers">${pools.map((_, i) => selectLayer(i, m)).join('')}</div>
      <div class="mix-buttons"><button class="pill dark mix-shuffle">${icon('dice')}Remix</button>
        <button class="pill mix-save">${icon('bookmark')}<span>Save mix</span></button></div>
      <small class="mix-feedback" role="status"></small>
+     <button class="mix-explore"><span></span>${icon('next')}</button>
     </div>
    </div>
    <details class="mix-sources"><summary>Original works and credits</summary><p class="mix-question"></p><div></div></details>
-   <div class="mix-shelf"></div>`,
-      true,
-    );
-    panel.classList.add('mixing');
-    const get = (s) => panel.querySelector(s);
+   <div class="mix-shelf"></div></section>`;
+    $('nav [data-do="mix"]').setAttribute('aria-current', 'page');
+    const get = (s) => main.querySelector(s);
     const scene = get('.mix-stage'),
       obj = get('.mix-object'),
       artwork = get('.mix-art'),
@@ -288,7 +287,8 @@ const MixingRoom = (() => {
       save.title = selected ? 'Remove this mix from Saved' : 'Keep this mix in this browser';
     }
     function sync() {
-      history.replaceState({ path: state.path, guide: state.guide }, '', '#' + keyFor(m));
+      main.dataset.mix = keyFor(m);
+      history.replaceState({ path: state.path, guide: state.guide }, '', '#' + main.dataset.mix);
       saveLabel();
     }
     function place(write = true) {
@@ -310,7 +310,7 @@ const MixingRoom = (() => {
       seek.setAttribute('aria-valuetext', seconds(t) + ' of ' + seconds(music[m[2]]));
     }
     function animate() {
-      if (!showMarks || !panel.open || !audio.isConnected || audio.paused) return;
+      if (!showMarks || !audio.isConnected || audio.paused) return;
       renderMarks();
       frame = requestAnimationFrame(animate);
     }
@@ -330,7 +330,9 @@ const MixingRoom = (() => {
       const i = editions.findIndex((e) => match(m, e.slice(1)));
       if (i !== -1) last = i;
       const heading = title(m);
-      get('.mix-options h3').textContent = heading;
+      get('.mix-options h1').textContent = heading;
+      get('.mix-explore').dataset.open = m[0];
+      get('.mix-explore span').textContent = 'Explore ' + nameOf(m[0]);
       get('.mix-presets .eyebrow').textContent =
         i < 0 ? 'Free mix' : 'Mix ' + numbered(i) + ' / ' + numbered(editions.length - 1);
       get('.mix-question').textContent =
@@ -378,7 +380,7 @@ const MixingRoom = (() => {
         playing();
         if (resume) start();
       }
-      panel.querySelectorAll('.mix-layer').forEach((layer, j) => {
+      main.querySelectorAll('.mix-layer').forEach((layer, j) => {
         const id = m[j],
           w = works[id];
         layer.querySelector('select').value = id;
@@ -431,7 +433,7 @@ const MixingRoom = (() => {
           ? 'Saved in this browser.'
           : 'Kept for this visit.';
     };
-    panel.querySelectorAll('[data-layer]').forEach(
+    main.querySelectorAll('[data-layer]').forEach(
       (el) =>
         (el.onchange = () => {
           const i = Number(el.dataset.layer);
@@ -493,6 +495,9 @@ const MixingRoom = (() => {
     };
     refresh();
     loadShelf();
+    setBookmark();
+    window.scrollTo(0, 0);
+    if (push) get('h1').focus({ preventScroll: true });
   }
   function savedMarkup() {
     return `<div class="mix-saved">${saved()

@@ -2,18 +2,17 @@
 
 An art discovery experiment by **salt___line** · Vaiva Kalnikaite
 
-**[Open Serendipity in your browser](https://vaivute.github.io/serendipity/)** · [Try the Mixing Room](https://vaivute.github.io/serendipity/#mix)
+**[Open Serendipity in your browser](https://vaivute.github.io/serendipity/)** · [Explore The Great Wave](https://vaivute.github.io/serendipity/#wave)
 
-**What would you choose to look at next if you couldn’t see the artist’s name?**
+*Follow what moves you. Find what else might.*
 
-![Katsushika Hokusai, The Great Wave, The Metropolitan Museum of Art](dist/art/thumb/wave.webp)
-![M. K. Čiurlionis, Jūros sonata. Finale](dist/art/thumb/ciur.webp)
-
-Start with the boats in Hokusai’s *Great Wave*. How much room is there to escape? Find the boats in *Jūros sonata. Finale* by M. K. Čiurlionis and ask the same question again.
+What does a portrait sound like? Press play and move the small iron figure into Virginia Woolf’s gaze. Change the music and see what you notice about her expression.
 
 ## Try it
 
-[Start with Hokusai’s *Great Wave*](https://vaivute.github.io/serendipity/#wave) on your phone or computer. No account or download is needed. If you saved a trail on the [original site](https://salt-line-experiments.merry-bear-4121.chatgpt.site/), open it there. Each site keeps its own bookmarks and notes.
+[An inner shore](https://vaivute.github.io/serendipity/#mix) opens in the Mixing Room. Tap **Explore Virginia Woolf** to follow a thread to the first line of *Mrs Dalloway* or to another portrait. Save what draws you in. Come back to **Saved** and see what your choices have in common.
+
+No account or download is needed. If you saved a trail on the [original site](https://salt-line-experiments.merry-bear-4121.chatgpt.site/), open it there. Each site keeps its own bookmarks and notes.
 
 To run a local copy, download the project, run the following command from the repository root and open [localhost:8000](http://localhost:8000).
 
@@ -21,7 +20,12 @@ To run a local copy, download the project, run the following command from the re
 python3 -m http.server 8000 --directory dist
 ```
 
-1. Start with *The Great Wave* and choose **Another sea, another impossible wave**. Swipe through the choices on a phone or tap **Show all** to open the grid.
+## Follow a thread
+
+![Katsushika Hokusai, The Great Wave, The Metropolitan Museum of Art](dist/art/thumb/wave.webp)
+![M. K. Čiurlionis, Jūros sonata. Finale](dist/art/thumb/ciur.webp)
+
+1. Start with [*The Great Wave*](https://vaivute.github.io/serendipity/#wave) and choose **Another sea, another impossible wave**. Swipe through the choices on a phone or tap **Show all** to open the grid.
 2. Open **Compare**. Find the smallest sail in each picture. Record your own observation.
 3. Open **Menu** and find the wave in **Your trail**. Tap the setting beside **Follow a thread**, turn on **Clues only** and pick another path.
 4. Open **My map & journal** in **Menu** to revisit both comparisons or download a Markdown journal.
@@ -30,7 +34,7 @@ Open **Collection** and tap **Filters** to combine filters for period, art form 
 
 ## The Mixing Room
 
-Open `#mix` to play **Weather organ**, or choose **Mix** in the navigation bar to start with the work you are looking at. Try [Virginia Woolf](https://vaivute.github.io/serendipity/#mix/virginia/place/reply/16/68/32) with the iron figure and the two answering voices. Drag the figure towards her gaze. Keep the picture still and switch to Bach. How does the relationship change?
+The opening mix pairs George Charles Beresford’s portrait of Virginia Woolf with Antony Gormley’s *Another Place* and the duet *A Hand Answers*. Use the next arrow to try [Weather organ](https://vaivute.github.io/serendipity/#mix/field/pipes/drizzle/32/47/64), or choose **Mix** while looking at an individual work to start with that work.
 
 - Use the arrows for eight starting points or choose the three layers independently. There are 50 backgrounds, five sculptures and three scores. **Remix** changes all three. Starting from a reading brings up a related scene.
 - Movement uses drag or the arrow keys. Hold Shift for a larger step. Adjust **Size** to change scale. A mix records the work IDs, position and scale in its URL. **Save mix** also keeps a copy in the current browser. Opening a mix never changes access to the site.

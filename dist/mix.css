@@ -1,3 +1,33 @@
+/* Mixing Room home */
+.mixing {
+  width: 100%;
+  margin: auto;
+  padding-inline: var(--edge);
+  min-width: 0;
+}
+.mix-explore {
+  grid-column: 1/-1;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 1rem;
+  font-weight: 520;
+  letter-spacing: -0.02em;
+}
+.mix-explore .icon {
+  width: 16px;
+  height: 16px;
+}
+.mix-sources .mix-question {
+  margin-bottom: 18px;
+  color: var(--secondary);
+}
+.mixing .mix-sources {
+  margin-top: 4px;
+}
+nav [aria-current='page'] {
+  color: var(--accent);
+}
+
 /* Collage and transport */
 .mix-stage {
   position: relative;
@@ -141,7 +171,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
 }
-.mix-options h3 {
+.mix-options h1 {
   grid-column: 1;
   grid-row: 1;
   font-size: clamp(1.43rem, 6.4vw, 1.75rem);
@@ -316,9 +346,7 @@
   .mix-stage {
     margin: 0 calc(-1 * var(--edge));
   }
-  .mixing .panelHead {
-    margin-bottom: 0;
-  }
+
 }
 @media (max-width: 370px) {
   .mix-animate span {
@@ -345,8 +373,9 @@
   }
 }
 @media (min-width: 641px) {
-  .mixing.wide {
-    max-width: min(94%, 695px);
+  .mixing {
+    max-width: 695px;
+    padding-top: 16px;
   }
   .mix-player {
     gap: 18px;
@@ -380,8 +409,12 @@
   }
 }
 @media (min-width: 960px) {
-  .mixing.wide {
-    max-width: min(95%, 1220px);
+  .mixing {
+    max-width: 1520px;
+    padding: clamp(28px, 4vh, 68px) 0;
+  }
+  .mix-options h1 {
+    font-size: clamp(2rem, 2.8vw, 3rem);
   }
   .mix-layout {
     grid-template-columns: 1.8fr minmax(325px, 1fr);

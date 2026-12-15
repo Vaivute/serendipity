@@ -208,6 +208,14 @@ assert.deepEqual(
   [50, 5, 3],
 );
 assert.equal(editions.length, 8);
+const opening = 'mix/virginia/place/reply/16/68/32';
+assert.equal(keyFor(parse('')), opening);
+assert.equal(keyFor(parse('mix')), opening);
+assert.equal(keyFor(seed('dalloway')), opening);
+assert.equal(keyFor(seed('sonnet')), keyFor(seed('wave')));
+assert.equal(keyFor(seed('fog')), keyFor(seed('rain')));
+assert.equal(keyFor(seed('coat')), keyFor(seed('klint')));
+assert.equal(keyFor(seed('field')), 'mix/field/pipes/drizzle/32/47/64');
 const allMixes = new Set();
 for (const a of pools[0])
   for (const s of pools[1])

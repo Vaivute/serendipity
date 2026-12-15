@@ -40,9 +40,10 @@ const art = (id, cls = '', large = false) =>
   `<img class="${cls}" src="art/${large ? '' : 'thumb/'}${id}.webp" alt="${large ? works[id].alt : ''}">`;
 const linkAt = (a, b) => threads.find((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a));
 const opposite = (t, id) => (t.a === id ? t.b : t.a);
-const blank = () => ({
-  path: ['wave'],
-  seen: ['wave'],
+const startWork = MixingRoom.parse('mix')[0];
+const blank = (first = startWork) => ({
+  path: [first],
+  seen: [first],
   edges: [],
   saved: [],
   mixes: [],
@@ -51,7 +52,9 @@ const blank = () => ({
   guide: null,
   notes: {},
 });
-let state = blank(),
+const requested = location.hash.slice(1);
+const initialMix = MixingRoom.parse(requested);
+let state = blank(valid(requested) ? requested : initialMix?.[0]),
   storageOK = true,
   notice,
   expanded = false;
@@ -73,6 +76,9 @@ if (!modes.includes(state.mode)) state.mode = 'Unexpected';
 if (!Number.isInteger(state.guide) || !routes[state.guide]?.steps.includes(state.path.at(-1)))
   state.guide = null;
 const current = () => state.path.at(-1);
+// A panel can cover either a work or a mix. Preserve the page underneath it.
+const pageKey = () => main.dataset.mix || current();
+const panelState = () => ({ path: state.path, guide: state.guide, mix: main.dataset.mix });
 const before = () => state.path.at(-2);
 const saved = () => state.saved.includes(current());
 function persist() {
@@ -111,9 +117,11 @@ function update(push = true) {
 }
 function setBookmark() {
   const mark = $('.mark');
-  mark.setAttribute('aria-pressed', String(saved()));
-  mark.setAttribute('aria-label', saved() ? 'Remove from saved' : 'Save artwork');
-  mark.title = mark.getAttribute('aria-label');
+  if (mark) {
+    mark.setAttribute('aria-pressed', String(saved()));
+    mark.setAttribute('aria-label', saved() ? 'Remove from saved' : 'Save artwork');
+    mark.title = mark.getAttribute('aria-label');
+  }
   const total = state.saved.length + state.mixes.length;
   $('#count').textContent = total;
   $('#count').hidden = !total;
@@ -124,6 +132,9 @@ function drawChoices() {
   paths = orderThreads(paths, id, state.mode, before(), state.seen);
   for (const btn of document.querySelectorAll('[data-mode]'))
     btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode);
+  if ($('.switch')) $('.switch').setAttribute('aria-checked', state.mystery);
+  if ($('#settingHint')) $('#settingHint').textContent = modeHints[state.mode];
+  if (!$('#more')) return;
   // The next guided stop already has a dedicated button above the thread choices.
   const trail = routes[state.guide]?.steps;
   if (trail?.includes(id)) {
@@ -134,8 +145,6 @@ function drawChoices() {
   $('.threads').classList.toggle('expanded', expanded);
   $('.threads').scrollLeft = 0;
   $('.tuning span').textContent = state.mystery ? 'Clues only' : state.mode;
-  if ($('.switch')) $('.switch').setAttribute('aria-checked', state.mystery);
-  if ($('#settingHint')) $('#settingHint').textContent = modeHints[state.mode];
   $('.threads').innerHTML = paths
     .map((t) => {
       const next = opposite(t, id),
@@ -150,7 +159,7 @@ function drawChoices() {
   $('#more').setAttribute('aria-expanded', expanded);
 }
 function showBeyond(push = true) {
-  if (push) history.pushState({ path: state.path, guide: state.guide }, '', '#beyond');
+  if (push) history.pushState(panelState(), '', '#beyond');
   const tiles = routes
     .map(
       (r, i) => `<button class="route" data-route="${i}">${art(r.cover)}
@@ -273,6 +282,8 @@ function menu() {
 }
 function render() {
   stopTracks();
+  delete main.dataset.mix;
+  $('nav [data-do="mix"]').removeAttribute('aria-current');
   const id = current(),
     w = works[id],
     from = before(),
@@ -650,9 +661,9 @@ function openLondon(tab = 'london', focus = '', change = 'push') {
   if (!isLondon(tab)) return;
   if (change === 'push') {
     showFilter = 'All';
-    history.pushState({ path: state.path, guide: state.guide }, '', '#' + tab);
+    history.pushState(panelState(), '', '#' + tab);
   } else if (change === 'replace')
-    history.replaceState({ path: state.path, guide: state.guide }, '', '#' + tab);
+    history.replaceState(panelState(), '', '#' + tab);
   const tabs = Object.entries(londonTabs)
     .map(([k, v]) => `<button data-london="${k}" aria-pressed="${k === tab}">${v}</button>`)
     .join('');
@@ -669,17 +680,13 @@ function openLondon(tab = 'london', focus = '', change = 'push') {
     document.querySelector('[data-london="' + tab + '"]').focus({ preventScroll: true });
 }
 panel.addEventListener('close', () => {
-  if (!panel.open) {
-    document.title = nameOf(current()) + ' · Serendipity';
-    for (const audio of panel.querySelectorAll('audio')) audio.pause();
-  }
-  if (
-    !panel.open &&
-    (isLondon(location.hash.slice(1)) ||
-      location.hash === '#beyond' ||
-      MixingRoom.parse(location.hash.slice(1)))
-  )
-    history.replaceState({ path: state.path, guide: state.guide }, '', '#' + current());
+  if (panel.open) return;
+  document.title = main.dataset.mix
+    ? $('main h1').textContent + ' · The Mixing Room · Serendipity'
+    : nameOf(current()) + ' · Serendipity';
+  for (const audio of panel.querySelectorAll('audio')) audio.pause();
+  if (isLondon(location.hash.slice(1)) || location.hash === '#beyond')
+    history.replaceState({ path: state.path, guide: state.guide }, '', '#' + pageKey());
 });
 function londonShortcut(id) {
   if (id === 'loge' || id === 'stage')
@@ -700,7 +707,10 @@ const actions = {
     group.hidden = !group.hidden;
     $('[data-do="filters"]').setAttribute('aria-expanded', !group.hidden);
   },
-  mix: () => MixingRoom.open(MixingRoom.seed(current())),
+  mix: () => {
+    if (main.dataset.mix) window.scrollTo(0, 0);
+    else MixingRoom.open(MixingRoom.seed(current()));
+  },
   mixStart: () => MixingRoom.open(MixingRoom.parse('mix')),
   beyond: () => showBeyond(),
   leave: () => {
@@ -765,7 +775,8 @@ const actions = {
     dialog(
       'Serendipity',
       `<div class="signature">An experiment by <b>salt___line</b></div>
-      <p class="question">What would you choose to look at next if you couldn’t see the artist’s name?</p>
+      <p class="question">What do the things you love have in common?</p>
+      <p>Keep a few portraits, a sculpture, a piece of music. Open <b>Saved</b> and look for a thread of your own. A repeated shape? A certain stillness?</p>
       <p>Swipe through the threads beneath a work. Choose one to see the connection. In <b>Thread settings</b> you can change how far to wander or switch on <b>Clues only</b>.</p>
       <p>Use <b>Compare</b> to see, read or hear two works together and record a thought. Every connection is a suggestion for looking. It doesn’t imply that one artist knew the other’s work.</p>
       <p><b>Trails</b> offers six routes through the collection. In <b>Mix</b>, drag a sculpture into a picture and play a score. Traces draws each note as it sounds.</p>
@@ -780,7 +791,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.recall !== undefined) {
     const m = state.mixes[Number(d.recall)];
-    if (m) MixingRoom.open(m, !panel.classList.contains('mixing'));
+    if (m) MixingRoom.open(m, !main.dataset.mix);
   } else if (d.route !== undefined) {
     const i = Number(d.route);
     openWork(routes[i].steps[0], false, i);
@@ -789,12 +800,11 @@ document.addEventListener('click', (e) => {
     lastPeriod = 'all';
     lastPlace = lastSearch = '';
     lastForm = d.form;
-    history.replaceState({ path: state.path, guide: state.guide }, '', '#' + current());
+    history.replaceState({ path: state.path, guide: state.guide }, '', '#' + pageKey());
     gallery(false);
   } else if (d.mode) {
     state.mode = d.mode;
     expanded = false;
-    $('#more').setAttribute('aria-expanded', 'false');
     persist();
     drawChoices();
   } else if (d.london) openLondon(d.london, '', 'replace');
@@ -827,14 +837,18 @@ window.addEventListener('popstate', (e) => {
   const id = location.hash.slice(1),
     path = e.state?.path;
   state.guide = e.state?.guide ?? null;
-  if (isLondon(id) || id === 'beyond' || MixingRoom.parse(id)) {
+  const mix = MixingRoom.parse(id);
+  if (mix || isLondon(id) || id === 'beyond') {
     if (path?.every(valid) && path.length) {
       state.path = path;
       persist();
-      render();
     }
-    if (MixingRoom.parse(id)) MixingRoom.open(MixingRoom.parse(id), false);
-    else if (id === 'beyond') showBeyond(false);
+    if (mix) return MixingRoom.open(mix, false);
+    const underneath = e.state?.mix && MixingRoom.parse(e.state.mix);
+    if (underneath) MixingRoom.open(underneath, false);
+    else render();
+    history.replaceState(panelState(), '', '#' + id);
+    if (id === 'beyond') showBeyond(false);
     else openLondon(id, '', 'history');
     return;
   }
@@ -851,29 +865,22 @@ window.addEventListener('popstate', (e) => {
     update(false);
   }
 });
-const requested = location.hash.slice(1);
 if (valid(requested) && requested !== current()) {
   state.guide = null;
   state.path = [requested];
   if (!state.seen.includes(requested)) state.seen.push(requested);
 }
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-history.replaceState(
-  { path: state.path, guide: state.guide },
-  '',
-  '#' +
-    (isLondon(requested) || requested === 'beyond' || MixingRoom.parse(requested)
-      ? requested
-      : current()),
-);
 persist();
-render();
-if (requested === 'modern' || requested === 'contemporary') {
-  lastPeriod = requested === 'modern' ? 'modern' : 'now';
-  gallery(false);
+if (initialMix) {
+  MixingRoom.open(initialMix, false);
+} else {
+  const overlay = isLondon(requested) || requested === 'beyond';
+  history.replaceState(panelState(), '', '#' + (overlay ? requested : current()));
+  render();
+  if (requested === 'modern' || requested === 'contemporary') {
+    lastPeriod = requested === 'modern' ? 'modern' : 'now';
+    gallery(false);
+  } else if (isLondon(requested)) openLondon(requested, '', 'history');
+  else if (requested === 'beyond') showBeyond(false);
 }
-
-if (isLondon(requested)) openLondon(requested, '', 'history');
-
-if (requested === 'beyond') showBeyond(false);
-if (MixingRoom.parse(requested)) MixingRoom.open(MixingRoom.parse(requested), false);
