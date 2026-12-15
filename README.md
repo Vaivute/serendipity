@@ -36,6 +36,7 @@ Open **Collection** and tap **Filters** to combine filters for period, art form 
 
 The opening mix pairs George Charles Beresford’s portrait of Virginia Woolf with Antony Gormley’s *Another Place* and the duet *A Hand Answers*. Use the next arrow to try [Weather organ](https://vaivute.github.io/serendipity/#mix/field/pipes/drizzle/32/47/64), or choose **Mix** while looking at an individual work to start with that work.
 
+- Tap the sentence beneath the image for the rest of the gallery note and a question about your mix. **View full artwork** opens the uncropped image without changing your composition.
 - Use the arrows for eight starting points or choose the three layers independently. There are 50 backgrounds, five sculptures and three scores. **Remix** changes all three. Starting from a reading brings up a related scene.
 - Movement uses drag or the arrow keys. Hold Shift for a larger step. Adjust **Size** to change scale. A mix records the work IDs, position and scale in its URL. **Save mix** also keeps a copy in the current browser. Opening a mix never changes access to the site.
 - Play starts the looping score. **Traces** draws marks at the actual note onsets. The rain makes ellipses, the Bach prelude draws vertical strokes and the duet draws two families of circles. Traces start off if the viewer prefers reduced motion. Playback requires a user action.

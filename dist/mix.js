@@ -237,9 +237,15 @@ const MixingRoom = (() => {
     main.innerHTML = `<section class="mixing" aria-label="The Mixing Room">
    <div class="mix-layout">
     <div class="mix-view">
-      <div class="mix-stage" tabindex="0" role="group" aria-label="Collage. Move the sculpture by dragging or using the arrow keys.">
+      <div class="mix-stage" tabindex="0" role="group" aria-describedby="mix-note" aria-label="Collage. Move the sculpture by dragging or using the arrow keys.">
        <img class="mix-art" alt=""><canvas width="900" height="600" aria-hidden="true"></canvas><div class="mix-object"></div>
       </div>
+      <details class="mix-note">
+       <summary><span id="mix-note" aria-live="polite"></span>${icon('next')}</summary>
+       <p class="mix-detail"></p>
+       <p class="mix-question"></p>
+       <button>${icon('zoom')}View full artwork</button>
+      </details>
       <div class="mix-player">
         <audio preload="metadata" loop></audio><a hidden>Open recording</a>
         <button class="mix-transport" aria-label="Play music"></button>
@@ -261,7 +267,7 @@ const MixingRoom = (() => {
      <button class="mix-explore"><span></span>${icon('next')}</button>
     </div>
    </div>
-   <details class="mix-sources"><summary>Original works and credits</summary><p class="mix-question"></p><div></div></details>
+   <details class="mix-sources"><summary>Original works and credits</summary><div></div></details>
    <div class="mix-shelf"></div></section>`;
     $('nav [data-do="mix"]').setAttribute('aria-current', 'page');
     const get = (s) => main.querySelector(s);
@@ -347,6 +353,12 @@ const MixingRoom = (() => {
         artwork.dataset.art = m[0];
         artwork.src = 'art/' + m[0] + '.webp';
         artwork.alt = works[m[0]].alt;
+        // Lead with one complete sentence from the gallery note, even on narrow screens.
+        const body = works[m[0]].body;
+        const cue = body.match(/^.*?[.?!](?= |$)/)?.[0] || body;
+        get('#mix-note').textContent = cue;
+        get('.mix-detail').textContent = body.slice(cue.length).trim();
+        get('.mix-note button').dataset.zoom = m[0];
         artwork.style.objectPosition =
           '50% ' +
           ({

@@ -469,7 +469,7 @@ function compare() {
   };
 }
 function zoom(id) {
-  const back = $('.pair') ? 'compare' : $('.byline') ? 'detail' : 'close';
+  const back = $('#panel[open] .pair') ? 'compare' : $('#panel[open] .byline') ? 'detail' : 'close';
   dialog(
     nameOf(id),
     `<div class="zoomView"><button data-do="magnify" aria-label="Toggle magnification">${art(id, '', true)}</button></div><div class="toolrow"><button class="pill" data-do="magnify" id="magnify">Zoom in</button><button class="small" data-do="${back}">${back === 'compare' ? 'Back to comparison' : back === 'detail' ? 'Back to notes' : 'Done'}</button></div>`,
