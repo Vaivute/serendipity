@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#000">
+  <title>Serendipity</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #fff }
+      path { fill: #000 }
+    }
+  </style>
+  <polygon points="50,1 59,16 75,7.5 75,25 92.5,25 84,41
+                   99,50 84,59 92.5,75 75,75 75,92.5 59,84
+                   50,99 41,84 25,92.5 25,75 7.5,75 16,59
+                   1,50 16,41 7.5,25 25,25 25,7.5 41,16"/>
+  <path fill="#fff" d="M16 50 Q50 9 84 50 Q50 91 16 50Z"/>
+  <circle cx="55" cy="49" r="13.5"/>
+</svg>
